@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-LIBRARY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .cover-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+        /* Menyembunyikan tampilan secara default */
+        #student-dashboard, #admin-dashboard, #book-reader {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Container Utama Aplikasi -->
+    <div id="app-container" class="container mx-auto p-4 md:p-8">
+
+        <!-- Header (ditampilkan saat login) -->
+        <header id="app-header" class="hidden justify-between items-center mb-8 bg-white p-4 rounded-lg shadow-md">
+            <h1 class="text-2xl md:text-3xl font-bold text-blue-600">E-LIBRARY</h1>
+            <div class="flex items-center space-x-4">
+                <span id="welcome-message" class="font-semibold text-gray-700"></span>
+                <button id="logout-button" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Halaman Login -->
+        <div id="login-page">
+            <div class="max-w-md mx-auto bg-white p-8 mt-10 rounded-lg shadow-xl">
+                <div class="text-center mb-8">
+                     <i class="fas fa-book-open fa-3x text-blue-600"></i>
+                    <h2 class="text-3xl font-bold text-gray-800 mt-4">Selamat Datang di E-LIBRARY</h2>
+                    <p class="text-gray-500">Silakan login untuk melanjutkan</p>
+                </div>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="username" class="block text-gray-700 font-semibold mb-2">Username</label>
+                        <input type="text" id="username" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-gray-700 font-semibold mb-2">Password</label>
+                        <input type="password" id="password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">
+                        Login
+                    </button>
+                    <p id="login-error" class="text-red-500 text-sm mt-4 text-center"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dasbor Siswa -->
+        <div id="student-dashboard">
+            <!-- Pencarian dan Filter -->
+            <div class="mb-8 bg-white p-4 rounded-lg shadow-md">
+                <h3 class="text-xl font-bold mb-4">Cari Buku</h3>
+                <input type="text" id="search-input-student" class="w-full px-4 py-2 border rounded-lg" placeholder="Ketik judul atau penulis...">
+            </div>
+
+            <!-- Bagian Buku Saya -->
+            <div id="my-books-section" class="mb-8">
+                <h3 class="text-2xl font-bold mb-4 border-b-2 border-blue-500 pb-2">Buku yang Saya Pinjam</h3>
+                <div id="my-books-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Daftar buku yang dipinjam akan ditampilkan di sini -->
+                </div>
+                 <p id="no-my-books" class="text-gray-500 mt-4">Anda belum meminjam buku.</p>
+            </div>
+
+            <!-- Bagian Semua Buku -->
+            <div>
+                <h3 class="text-2xl font-bold mb-4 border-b-2 border-blue-500 pb-2">Koleksi Perpustakaan</h3>
+                <div id="book-list-student" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Daftar buku akan ditampilkan di sini -->
+                </div>
+                 <p id="no-books-student" class="text-gray-500 mt-4">Tidak ada buku yang ditemukan.</p>
+            </div>
+        </div>
+
+        <!-- Dasbor Admin -->
+        <div id="admin-dashboard">
+             <!-- Statistik Cepat -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-blue-500 text-white p-6 rounded-lg shadow-lg">
+                    <h4 class="text-lg font-bold">Total Buku</h4>
+                    <p id="stats-total-books" class="text-4xl font-extrabold">0</p>
+                </div>
+                <div class="bg-green-500 text-white p-6 rounded-lg shadow-lg">
+                    <h4 class="text-lg font-bold">Buku Tersedia</h4>
+                    <p id="stats-available-books" class="text-4xl font-extrabold">0</p>
+                </div>
+                <div class="bg-yellow-500 text-white p-6 rounded-lg shadow-lg">
+                    <h4 class="text-lg font-bold">Buku Dipinjam</h4>
+                    <p id="stats-borrowed-books" class="text-4xl font-extrabold">0</p>
+                </div>
+            </div>
+
+            <!-- Manajemen Buku -->
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800">Manajemen Buku</h3>
+                    <button id="add-book-button" class="mt-4 md:mt-0 w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">
+                        <i class="fas fa-plus mr-2"></i>Tambah Buku Baru
+                    </button>
+                </div>
+                <input type="text" id="search-input-admin" class="w-full px-4 py-2 border rounded-lg mb-6" placeholder="Cari buku untuk dikelola...">
+                
+                <!-- Tabel Buku -->
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white">
+                        <thead class="bg-gray-800 text-white">
+                            <tr>
+                                <th class="w-1/4 text-left py-3 px-4 uppercase font-semibold text-sm">Judul</th>
+                                <th class="w-1/4 text-left py-3 px-4 uppercase font-semibold text-sm">Penulis</th>
+                                <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Status</th>
+                                <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Peminjam</th>
+                                <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="book-table-body" class="text-gray-700">
+                           <!-- Data buku akan dimasukkan di sini -->
+                        </tbody>
+                    </table>
+                     <p id="no-books-admin" class="text-gray-500 mt-4 text-center">Belum ada buku di perpustakaan.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pembaca E-book (Modal) -->
+        <div id="book-reader" class="fixed inset-0 bg-black bg-opacity-75 z-50 flex justify-center items-center">
+            <div class="bg-white rounded-lg shadow-2xl w-11/12 md:w-3/4 lg:w-1/2 h-5/6 flex flex-col">
+                <div class="flex justify-between items-center p-4 border-b">
+                    <h3 id="reader-title" class="text-xl font-bold">Membaca Buku</h3>
+                    <button id="close-reader-button" class="text-gray-600 hover:text-red-500 text-2xl">&times;</button>
+                </div>
+                <div class="p-6 overflow-y-auto flex-grow">
+                    <p id="reader-content" class="text-lg leading-relaxed text-justify">
+                        Ini adalah konten e-book. Untuk aplikasi nyata, konten akan dimuat dari file atau database. <br><br> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. <br><br> Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Vestibulum tortor quam, feugiat vitae, ultricies eget, tempor sit amet, ante. Donec eu libero sit amet quam egestas semper. Aenean ultricies mi vitae est. Mauris placerat eleifend leo.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Tambah/Edit Buku -->
+        <div id="book-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div class="relative top-20 mx-auto p-5 border w-full max-w-lg shadow-lg rounded-md bg-white">
+                <div class="mt-3 text-center">
+                    <h3 class="text-2xl leading-6 font-bold text-gray-900" id="modal-title">Tambah Buku Baru</h3>
+                    <form id="book-form" class="mt-4 text-left">
+                        <input type="hidden" id="book-id">
+                        <div class="mb-4">
+                            <label for="book-title" class="block text-sm font-medium text-gray-700">Judul Buku</label>
+                            <input type="text" id="book-title" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="book-author" class="block text-sm font-medium text-gray-700">Penulis</label>
+                            <input type="text" id="book-author" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="book-cover" class="block text-sm font-medium text-gray-700">URL Cover Buku</label>
+                            <input type="url" id="book-cover" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" required>
+                        </div>
+                        <div class="items-center px-4 py-3">
+                            <button id="save-book-button" class="px-4 py-2 bg-blue-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-600">Simpan</button>
+                            <button id="cancel-book-button" type="button" class="mt-2 px-4 py-2 bg-gray-200 text-gray-800 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-300">Batal</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // === DATA SIMULASI (DATABASE) ===
+    let users = [
+        { id: 1, username: 'admin', password: '123', role: 'admin' },
+        { id: 2, username: 'siswa1', password: '123', role: 'student' },
+        { id: 3, username: 'siswa2', password: '123', role: 'student' }
+    ];
+
+    let books = [
+        { id: 1, title: 'Laskar Pelangi', author: 'Andrea Hirata', coverUrl: 'https://placehold.co/400x600/6366f1/FFFFFF?text=Laskar+Pelangi', isAvailable: true, borrowerId: null },
+        { id: 2, title: 'Bumi Manusia', author: 'Pramoedya Ananta Toer', coverUrl: 'https://placehold.co/400x600/10b981/FFFFFF?text=Bumi+Manusia', isAvailable: true, borrowerId: null },
+        { id: 3, title: 'Negeri 5 Menara', author: 'Ahmad Fuadi', coverUrl: 'https://placehold.co/400x600/f59e0b/FFFFFF?text=Negeri+5+Menara', isAvailable: false, borrowerId: 2 },
+        { id: 4, title: 'Perahu Kertas', author: 'Dee Lestari', coverUrl: 'https://placehold.co/400x600/ec4899/FFFFFF?text=Perahu+Kertas', isAvailable: true, borrowerId: null },
+        { id: 5, title: 'Cantik Itu Luka', author: 'Eka Kurniawan', coverUrl: 'https://placehold.co/400x600/8b5cf6/FFFFFF?text=Cantik+Itu+Luka', isAvailable: true, borrowerId: null },
+        { id: 6, title: 'Pulang', author: 'Tere Liye', coverUrl: 'https://placehold.co/400x600/3b82f6/FFFFFF?text=Pulang', isAvailable: false, borrowerId: 3 },
+    ];
+
+    let currentUser = null;
+
+    // === SELEKTOR DOM ===
+    const loginPage = document.getElementById('login-page');
+    const studentDashboard = document.getElementById('student-dashboard');
+    const adminDashboard = document.getElementById('admin-dashboard');
+    const appHeader = document.getElementById('app-header');
+    const welcomeMessage = document.getElementById('welcome-message');
+    const bookReader = document.getElementById('book-reader');
+    
+    // Login
+    const loginForm = document.getElementById('login-form');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const loginError = document.getElementById('login-error');
+    const logoutButton = document.getElementById('logout-button');
+    
+    // Admin
+    const bookTableBody = document.getElementById('book-table-body');
+    const addBookButton = document.getElementById('add-book-button');
+    const bookModal = document.getElementById('book-modal');
+    const bookForm = document.getElementById('book-form');
+    const cancelBookButton = document.getElementById('cancel-book-button');
+    const searchInputAdmin = document.getElementById('search-input-admin');
+    const noBooksAdmin = document.getElementById('no-books-admin');
+    const statsTotal = document.getElementById('stats-total-books');
+    const statsAvailable = document.getElementById('stats-available-books');
+    const statsBorrowed = document.getElementById('stats-borrowed-books');
+
+
+    // Siswa
+    const bookListStudent = document.getElementById('book-list-student');
+    const myBooksList = document.getElementById('my-books-list');
+    const searchInputStudent = document.getElementById('search-input-student');
+    const noMyBooks = document.getElementById('no-my-books');
+    const noBooksStudent = document.getElementById('no-books-student');
+
+
+    // === FUNGSI UTAMA APLIKASI ===
+
+    // Fungsi untuk menampilkan halaman/dasbor
+    function showPage(page) {
+        loginPage.style.display = 'none';
+        studentDashboard.style.display = 'none';
+        adminDashboard.style.display = 'none';
+        appHeader.classList.add('hidden');
+        appHeader.classList.remove('flex');
+        
+        if (page === 'login') {
+            loginPage.style.display = 'block';
+        } else {
+            appHeader.classList.remove('hidden');
+            appHeader.classList.add('flex');
+            if (page === 'student') studentDashboard.style.display = 'block';
+            if (page === 'admin') adminDashboard.style.display = 'block';
+        }
+    }
+
+    // Fungsi Login
+    function handleLogin(e) {
+        e.preventDefault();
+        const username = usernameInput.value;
+        const password = passwordInput.value;
+
+        const user = users.find(u => u.username === username && u.password === password);
+
+        if (user) {
+            currentUser = user;
+            welcomeMessage.textContent = `Halo, ${currentUser.username}!`;
+            loginError.textContent = '';
+            if (user.role === 'admin') {
+                showPage('admin');
+                renderAdminDashboard();
+            } else {
+                showPage('student');
+                renderStudentDashboard();
+            }
+        } else {
+            loginError.textContent = 'Username atau password salah.';
+        }
+    }
+    
+    // Fungsi Logout
+    function handleLogout() {
+        currentUser = null;
+        usernameInput.value = '';
+        passwordInput.value = '';
+        showPage('login');
+    }
+    
+    // === FUNGSI DASBOR ADMIN ===
+
+    function renderAdminDashboard(searchTerm = '') {
+        bookTableBody.innerHTML = '';
+        const filteredBooks = books.filter(book => 
+            book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            book.author.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+
+        if (filteredBooks.length === 0) {
+            noBooksAdmin.style.display = 'block';
+            bookTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-4">${searchTerm ? 'Buku tidak ditemukan.' : 'Belum ada buku.'}</td></tr>`;
+        } else {
+             noBooksAdmin.style.display = 'none';
+             filteredBooks.forEach(book => {
+                const borrower = book.borrowerId ? users.find(u => u.id === book.borrowerId).username : '-';
+                const statusClass = book.isAvailable ? 'text-green-600' : 'text-yellow-600';
+                const statusText = book.isAvailable ? 'Tersedia' : 'Dipinjam';
+
+                const row = `
+                    <tr class="border-b">
+                        <td class="py-3 px-4">${book.title}</td>
+                        <td class="py-3 px-4">${book.author}</td>
+                        <td class="py-3 px-4 font-semibold ${statusClass}">${statusText}</td>
+                        <td class="py-3 px-4">${borrower}</td>
+                        <td class="py-3 px-4">
+                            <button class="text-blue-500 hover:text-blue-700 mr-2 edit-book" data-id="${book.id}"><i class="fas fa-edit"></i></button>
+                            <button class="text-red-500 hover:text-red-700 delete-book" data-id="${book.id}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+                bookTableBody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+        updateStats();
+    }
+
+    function updateStats() {
+        statsTotal.textContent = books.length;
+        statsAvailable.textContent = books.filter(b => b.isAvailable).length;
+        statsBorrowed.textContent = books.filter(b => !b.isAvailable).length;
+    }
+
+    function openBookModal(book = null) {
+        bookForm.reset();
+        document.getElementById('book-id').value = '';
+        if (book) {
+            document.getElementById('modal-title').textContent = 'Edit Buku';
+            document.getElementById('book-id').value = book.id;
+            document.getElementById('book-title').value = book.title;
+            document.getElementById('book-author').value = book.author;
+            document.getElementById('book-cover').value = book.coverUrl;
+        } else {
+            document.getElementById('modal-title').textContent = 'Tambah Buku Baru';
+        }
+        bookModal.style.display = 'block';
+    }
+
+    function closeBookModal() {
+        bookModal.style.display = 'none';
+    }
+
+    function handleSaveBook(e) {
+        e.preventDefault();
+        const id = document.getElementById('book-id').value;
+        const title = document.getElementById('book-title').value;
+        const author = document.getElementById('book-author').value;
+        const coverUrl = document.getElementById('book-cover').value;
+
+        if (id) { // Edit
+            const bookIndex = books.findIndex(b => b.id == id);
+            if (bookIndex > -1) {
+                books[bookIndex] = { ...books[bookIndex], title, author, coverUrl };
+            }
+        } else { // Tambah
+            const newId = books.length > 0 ? Math.max(...books.map(b => b.id)) + 1 : 1;
+            books.push({ id: newId, title, author, coverUrl, isAvailable: true, borrowerId: null });
+        }
+        closeBookModal();
+        renderAdminDashboard();
+    }
+
+    function handleDeleteBook(bookId) {
+        if (confirm('Apakah Anda yakin ingin menghapus buku ini?')) {
+            books = books.filter(b => b.id != bookId);
+            renderAdminDashboard();
+        }
+    }
+    
+    // === FUNGSI DASBOR SISWA ===
+
+    function renderStudentDashboard(searchTerm = '') {
+        bookListStudent.innerHTML = '';
+        myBooksList.innerHTML = '';
+
+        const filteredBooks = books.filter(book => 
+            (book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            book.author.toLowerCase().includes(searchTerm.toLowerCase()))
+        );
+        
+        let availableBooksCount = 0;
+        let myBooksCount = 0;
+
+        filteredBooks.forEach(book => {
+            const isBorrowedByMe = book.borrowerId === currentUser.id;
+            const bookCard = createBookCard(book, isBorrowedByMe);
+
+            if (isBorrowedByMe) {
+                myBooksList.insertAdjacentHTML('beforeend', bookCard);
+                myBooksCount++;
+            } else {
+                bookListStudent.insertAdjacentHTML('beforeend', bookCard);
+                availableBooksCount++;
+            }
+        });
+        
+        noMyBooks.style.display = myBooksCount === 0 ? 'block' : 'none';
+        noBooksStudent.style.display = availableBooksCount === 0 && myBooksCount === 0 ? 'block' : 'none';
+        if(availableBooksCount === 0 && myBooksCount > 0 && searchTerm === '') {
+            noBooksStudent.style.display = 'none';
+        } else if (availableBooksCount === 0 && searchTerm !== '') {
+             noBooksStudent.style.display = 'block';
+        }
+    }
+    
+    function createBookCard(book, isBorrowedByMe) {
+        let buttonHtml = '';
+        if (isBorrowedByMe) {
+             buttonHtml = `
+                <button class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-b-lg return-book" data-id="${book.id}">Kembalikan</button>
+                <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-b-lg read-book mt-2" data-id="${book.id}">Baca E-book</button>
+            `;
+        } else if (book.isAvailable) {
+            buttonHtml = `<button class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-b-lg borrow-book" data-id="${book.id}">Pinjam</button>`;
+        } else {
+            buttonHtml = `<button class="w-full bg-gray-400 text-white font-bold py-2 px-4 rounded-b-lg cursor-not-allowed" disabled>Dipinjam</button>`;
+        }
+        
+        return `
+            <div class="bg-white rounded-lg shadow-md overflow-hidden flex flex-col">
+                <img src="${book.coverUrl}" alt="${book.title}" class="cover-image" onerror="this.onerror=null;this.src='https://placehold.co/400x600/cccccc/FFFFFF?text=Cover+Not+Found';">
+                <div class="p-4 flex-grow flex flex-col">
+                    <h4 class="text-lg font-bold">${book.title}</h4>
+                    <p class="text-gray-600 text-sm mb-2">${book.author}</p>
+                    <div class="mt-auto">
+                        ${buttonHtml}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function borrowBook(bookId) {
+        const book = books.find(b => b.id == bookId);
+        if (book && book.isAvailable) {
+            book.isAvailable = false;
+            book.borrowerId = currentUser.id;
+            renderStudentDashboard(searchInputStudent.value);
+        }
+    }
+
+    function returnBook(bookId) {
+        const book = books.find(b => b.id == bookId);
+        if (book && book.borrowerId === currentUser.id) {
+            book.isAvailable = true;
+            book.borrowerId = null;
+            renderStudentDashboard(searchInputStudent.value);
+        }
+    }
+    
+    function openReader(bookId) {
+        const book = books.find(b => b.id == bookId);
+        if(book){
+            document.getElementById('reader-title').textContent = book.title;
+            // Di sini Anda bisa memuat konten buku yang sebenarnya
+            bookReader.style.display = 'flex';
+        }
+    }
+    
+    function closeReader(){
+        bookReader.style.display = 'none';
+    }
+
+
+    // === EVENT LISTENERS ===
+    loginForm.addEventListener('submit', handleLogin);
+    logoutButton.addEventListener('click', handleLogout);
+
+    // Admin listeners
+    addBookButton.addEventListener('click', () => openBookModal());
+    bookForm.addEventListener('submit', handleSaveBook);
+    cancelBookButton.addEventListener('click', closeBookModal);
+    searchInputAdmin.addEventListener('input', (e) => renderAdminDashboard(e.target.value));
+
+    bookTableBody.addEventListener('click', e => {
+        if (e.target.closest('.edit-book')) {
+            const bookId = e.target.closest('.edit-book').dataset.id;
+            const book = books.find(b => b.id == bookId);
+            openBookModal(book);
+        }
+        if (e.target.closest('.delete-book')) {
+            const bookId = e.target.closest('.delete-book').dataset.id;
+            handleDeleteBook(bookId);
+        }
+    });
+    
+    // Siswa Listeners
+    searchInputStudent.addEventListener('input', (e) => renderStudentDashboard(e.target.value));
+
+    document.body.addEventListener('click', e => {
+        if (e.target.classList.contains('borrow-book')) {
+            borrowBook(e.target.dataset.id);
+        }
+        if (e.target.classList.contains('return-book')) {
+            returnBook(e.target.dataset.id);
+        }
+        if (e.target.classList.contains('read-book')) {
+            openReader(e.target.dataset.id);
+        }
+    });
+    
+    // Reader listener
+    document.getElementById('close-reader-button').addEventListener('click', closeReader);
+
+
+    // Inisialisasi Aplikasi
+    showPage('login');
+
+});
+</script>
+</body>
+</html>
